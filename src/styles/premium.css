@@ -1,0 +1,56 @@
+.order-bar{display:none}
+.steps{display:flex;gap:6px;margin:0;padding:12px var(--edge) 4px;list-style:none;font-size:12px}
+.steps li{flex:1;opacity:.5;border-top:3px solid var(--line);padding-top:6px;transition:border-color .35s,opacity .35s}
+.steps li.done{opacity:1;border-color:var(--olive)}
+.steps li[aria-current]{font-weight:700}
+@media(max-width:830px){
+ .order-bar{position:fixed;z-index:20;display:flex;justify-content:space-between;align-items:center;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-height:56px;padding:0 20px;border:0;border-radius:14px;background:var(--dark);color:#fff;font:600 15px var(--sans);box-shadow:0 10px 30px rgb(0 0 0/.25);translate:0 160%;visibility:hidden;transition:translate .3s,visibility .3s}
+ .order-bar.show:not(.away){translate:0;visibility:visible}
+ .has-bar .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){
+ .drawer{margin:auto 0 0;width:100%;height:92dvh;max-height:92dvh;border-radius:20px 20px 0 0}
+ .drawer-content header{touch-action:none;cursor:grab}
+ .lightbox .viewer{touch-action:pan-x pinch-zoom}
+}
+@media(prefers-reduced-motion:no-preference){
+ @media(max-width:600px){.drawer[open]{animation:sheet .3s ease-out}}
+ #customer:not([hidden]),.review:not([hidden]),.address:not([hidden]){animation:step-in .35s ease-out}
+ .drawer [data-whatsapp]:not([hidden]){animation:ready .7s ease .3s 2}
+ .bag-row.entering{animation:step-in .3s ease-out both}
+ .hero-frame picture img,.hero-frame>img{scale:1.02;translate:var(--px,0) var(--py,0);transition:translate .4s ease-out}
+ .intro .hero-frame picture img,.hero-frame>img{animation:approach 8s ease-out both}
+ .intro .hero-frame:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(110deg,transparent 30%,#ffbe55 50%,transparent 70%) 120% 0/250% 100% no-repeat;animation:glow 6s ease-in-out 1s 2}
+ .intro .hero-text>*{animation:step-in .4s ease-out both}
+ .intro .hero-text>:nth-child(2){animation-delay:.15s}
+ .intro .hero-text>:nth-child(3){animation-delay:.3s}
+ .intro .hero-text>:nth-child(4){animation-delay:.45s}
+ .intro .masthead .logo{animation:logo-in .9s ease-out both}
+ .card.pre :is(.card-media,h3,p,.card-foot){opacity:0}
+ .card.in :is(.card-media,h3,p,.card-foot){animation:step-in .35s ease-out both}
+ .card.in h3{animation-delay:.1s}.card.in p{animation-delay:.18s}.card.in .card-foot{animation-delay:.26s}
+ .word{animation:step-in .3s ease-out both;animation-delay:calc(var(--i)*55ms)}
+ ::view-transition-group(pizza){animation-duration:.35s}
+}
+@keyframes sheet{from{translate:0 100%}}
+@keyframes step-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes approach{from{transform:scale(1)}to{transform:scale(1.04)}}
+@keyframes glow{to{background-position:-80% 0}}
+@keyframes logo-in{from{opacity:0;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ready{50%{box-shadow:0 0 0 7px rgb(102 136 75/.3)}}
+.stamp{pointer-events:auto}
+.meter{display:block;height:3px;margin:10px auto 0;width:min(100%,580px);background:linear-gradient(90deg,currentColor calc(var(--p)*100%),rgb(255 255 255/.2) 0)}
+.meter[hidden]{display:none}
+@media(max-width:600px){.dialog-detail .product-photo{touch-action:none}}
+.lite .hero-frame:before{display:none}
+.lite .hero-frame img{animation:none!important}
+.process.scrolly{height:300vh}
+.scrolly .wrap{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-block:24px}
+.scrolly .stages{grid-template-columns:minmax(0,1fr);width:100%;margin-top:24px}.scrolly .wrap h2{max-width:none;width:100%}.scrolly figure{width:100%}
+.scrolly figure{grid-area:1/1;display:grid;grid-template-columns:3fr 2fr;align-items:center;gap:40px;margin:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.scrolly figure.on{opacity:1;visibility:visible}
+.scrolly .stage-photo{aspect-ratio:auto;height:min(62vh,520px)}
+.scrolly .stage-photo img{width:100%;height:100%;object-fit:cover;transition:filter .8s}
+.scrolly figure:last-child.on img{filter:sepia(.18) saturate(1.25) brightness(1.06)}
+.hero{overflow-x:clip}
+html:not(.intro) .hero-frame picture img,html:not(.intro) .hero-frame:after,html:not(.intro) .stamp{animation:none}

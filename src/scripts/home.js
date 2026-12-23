@@ -57,9 +57,11 @@ bindControls(frame, frame, async direction => {
   if (!prefersReduced.matches && image.naturalWidth && old.naturalWidth) {
     old.setAttribute('aria-hidden', 'true');
     image.after(old);
-    const fade = old.animate([{opacity:1},{opacity:0}], {duration:180,fill:'forwards'});
+    image.animate([{transform:`translateX(${direction*5}%)`},{transform:'none'}], {duration:450,easing:'ease-out'});
+    const fade = old.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${direction*-5}%)`}], {duration:450,easing:'ease-out',fill:'forwards'});
     fade.oncancel = fade.onfinish = () => old.remove();
   }
+  newImage(slides[(heroIndex + direction + slides.length) % slides.length], frame.clientWidth * devicePixelRatio <= 600);
   progress.querySelector('span').textContent = String(heroIndex+1).padStart(2,'0');
   progress.style.setProperty('--progress', (heroIndex+1)/slides.length);
 });

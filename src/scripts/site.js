@@ -68,10 +68,18 @@ export function showDialog(dialog, url) {
   dialog.scrollTop = 0;
 }
 function dismiss() {
-  activeDialog?.close();
+  const dialog = activeDialog, focus = returnTo;
   activeDialog = undefined;
-  returnTo?.focus({preventScroll:true});
   returnTo = null;
+  if (!dialog) return;
+  const finish = () => {
+    if (activeDialog === dialog) return;
+    dialog.close();
+    focus?.focus({preventScroll:true});
+  };
+  const morph = dialog.morph;
+  dialog.morph = null;
+  if (morph) morph(finish); else finish();
 }
 export function closeDialog() {
   if (!activeDialog) return;

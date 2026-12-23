@@ -7,6 +7,7 @@ import Bag from './Bag.astro';
 import Product from './Product.astro';
 import '../styles/base.css';
 import '../styles/order.css';
+import '../styles/premium.css';
 const {title, description='Pizzas napolitanas, entradas e drinks no Moinhos de Vento, em Porto Alegre. Explore o cardápio e conheça a Mesa na Rua Dinarte Ribeiro, 17.', active='home', photo} = Astro.props;
 const share = photo ? photoURL(photo) : base+'compartilhar.jpg';
 const links = [
@@ -30,6 +31,15 @@ for (const item of products) {
     <meta name="description" content={description}/>
     <meta name="robots" content="noindex,nofollow"/>
     <meta name="theme-color" content="#f9f6ed"/>
+    {active==='home' && <script is:inline>
+      // Antes da primeira pintura: abertura só na primeira visita, sem âncora nem volta pelo histórico.
+      try {
+        if (!sessionStorage.getItem('mesa:intro')) {
+          sessionStorage.setItem('mesa:intro', '1');
+          if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') document.documentElement.classList.add('intro');
+        }
+      } catch {}
+    </script>}
     {active==='home' && <link rel="preload" as="image" type="image/avif" media="(max-width: 740px)" href={base+'fotos/carbonara-capa.avif'} fetchpriority="high"/>}
     {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname,Astro.site).href}/>}
     <meta property="og:locale" content="pt_BR"/>
@@ -93,6 +103,7 @@ for (const item of products) {
     <script>
       import '../scripts/site.js';
       import '../scripts/order.js';
+      import '../scripts/premium.js';
     </script>
   </body>
 </html>

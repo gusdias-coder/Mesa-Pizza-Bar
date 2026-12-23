@@ -14,6 +14,27 @@ let reviewing = false;
 let timeout;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let thumbnail;
+let shown = 0;
+let counting;
+let selection = 0;
+let named;
+function nameImage(image) {
+  if (named) named.style.viewTransitionName = '';
+  named = image;
+  if (image) image.style.viewTransitionName = 'pizza';
+}
+function transitionPizza(update) {
+  const transition = document.startViewTransition(update);
+  // Transições puladas rejeitam estas promessas; o conteúdo já foi tratado no callback.
+  transition.ready.catch(()=>{});
+  transition.updateCallbackDone.catch(error => console.error(error));
+  return transition.finished.catch(()=>{});
+}
+// Fechar, voltar ou abrir a sacola invalida uma abertura pendente.
+window.addEventListener('popstate', () => selection++);
+document.addEventListener('click', event => {
+  if (event.target.closest('[data-bag],[data-service],[data-close]')) selection++;
+}, true);
 
 function highlight(element) {
   if (reduceMotion.matches || !element.getClientRects().length) return;
@@ -23,16 +44,13 @@ function highlight(element) {
 function animateAddition(panel) {
   thumbnail?.remove();
   if (reduceMotion.matches) return;
-  const button = document.querySelector('.bag-trigger');
+  const bar = document.querySelector('.order-bar');
+  const button = innerWidth <= 830 && bar ? bar : document.querySelector('.bag-trigger');
   const image = panel.querySelector('.product-photo img');
   const start = image?.getBoundingClientRect();
-  if (innerWidth < 960 || !image?.naturalWidth || start.top < 0 || start.bottom > innerHeight) {
-    button.animate([{backgroundColor:'#66884b'}, {backgroundColor:'#3b602e'}], {duration:220});
-    return;
-  }
-  const end = button.getBoundingClientRect();
+  if (!image?.naturalWidth || start.bottom < 0 || start.top > innerHeight) return;
   const x = start.left + start.width / 2;
-  const y = start.top + start.height / 2;
+  const y = Math.max(40, Math.min(start.top + start.height / 2, innerHeight - 40));
   const clone = new Image();
   thumbnail = clone;
   clone.alt = '';
@@ -41,13 +59,20 @@ function animateAddition(panel) {
   clone.style.left = (x-27)+'px';
   clone.style.top = (y-27)+'px';
   document.body.append(clone);
+  // A barra pode ainda estar subindo: usa a posição final dela.
+  const end = button.getBoundingClientRect();
   const dx = end.left + end.width / 2 - x;
-  const dy = end.top + end.height / 2 - y;
+  const dy = (button === bar ? innerHeight - 40 : end.top + end.height / 2) - y;
   const movement = clone.animate([
-    {transform:'translate(0,0)',opacity:1},
-    {transform:'translate('+dx+'px,'+dy+'px) scale(.32)',opacity:.25}
-  ],{duration:250,easing:'ease-in'});
-  movement.oncancel = movement.onfinish = () => clone.remove();
+    {transform:'translate(0,0) scale(1.3)'},
+    {transform:`translate(${dx*.5}px,${Math.min(dy,0)*.5-110}px) scale(1)`, offset:.5},
+    {transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:.3}
+  ],{duration:innerWidth < 600 ? 450 : 650,easing:'ease-in-out'});
+  movement.oncancel = () => clone.remove();
+  movement.onfinish = () => {
+    clone.remove();
+    button.animate({scale:[1,1.12,.96,1]},300);
+  };
 }
 
 function warn(message) {
@@ -160,7 +185,19 @@ function renderBag() {
   const subtotal = bag.querySelector('.subtotal span:last-child');
   const nextPrice = price(total());
   if (subtotal.textContent !== nextPrice) highlight(subtotal);
-  subtotal.textContent = nextPrice;
+  cancelAnimationFrame(counting);
+  const to = total(), from = shown;
+  shown = to;
+  if (reduceMotion.matches || !bag.open || from === to) subtotal.textContent = nextPrice;
+  else {
+    const t0 = performance.now();
+    const tick = now => {
+      const k = Math.max(0, Math.min((now - t0) / 300, 1));
+      subtotal.textContent = price(Math.round(from + (to - from) * k));
+      if (k < 1) counting = requestAnimationFrame(tick);
+    };
+    counting = requestAnimationFrame(tick);
+  }
   showReview(false);
 }
 const customer = bag.querySelector('#customer');
@@ -207,6 +244,12 @@ function showReview(stage) {
   step = Number(stage);
   reviewing = step > 0;
   const delivery = service === 'delivery';
+  const steps = bag.querySelector('.steps');
+  steps.hidden = !cart.size;
+  [...steps.children].forEach((li,i) => {
+    li.classList.toggle('done', i <= step);
+    li.toggleAttribute('aria-current', i === step);
+  });
   bag.querySelector('[value="'+service+'"]').checked = true;
   bag.querySelector('#bag-title').textContent = ['Sua sacola','Seus dados','Resumo do pedido'][step];
   bag.querySelector('fieldset').hidden = !cart.size || reviewing;
@@ -272,6 +315,11 @@ items.addEventListener('click', async event => {
   if (!control) return;
   const slug = control.closest('[data-key]').dataset.key;
   const delta = control.hasAttribute('data-minus') ? -1 : control.hasAttribute('data-plus') ? 1 : 0;
+  if (delta === 0 && !reduceMotion.matches) {
+    const line = control.closest('[data-key]');
+    line.style.overflow = 'hidden';
+    await line.animate([{height:line.offsetHeight+'px',opacity:1},{height:0,opacity:0,paddingBlock:0}],{duration:220,fill:'forwards'}).finished.catch(()=>{});
+  }
   await changeQuantity(slug,delta);
   const row = items.querySelector('[data-key="'+slug+'"]');
   const next = row?.querySelector(delta===1 ? '[data-plus]:enabled' : '[data-minus]:enabled')
@@ -284,6 +332,11 @@ function openBag(service) {
   if (service) chooseService(service);
   else restoreService();
   renderBag();
+  if (!bag.open) items.querySelectorAll('.bag-row').forEach((row,i) => {
+    row.classList.add('entering');
+    row.style.animationDelay = i*50+'ms';
+    row.addEventListener('animationend', () => row.classList.remove('entering'), {once:true});
+  });
   showDialog(bag);
   bag.querySelector('.drawer-body').scrollTop = 0;
 }
@@ -329,9 +382,34 @@ document.querySelectorAll('a[data-slug]').forEach(link => {
     }
     panel.querySelector('h2').textContent = product.name;
     panel.querySelector('[data-category]').textContent = product.category;
-    panel.querySelector('[data-description]').textContent = product.description || '';
+    panel.querySelector('[data-description]').replaceChildren(...(product.description || '').split(/(?<=,) /).flatMap((part,i) => {
+      const word = document.createElement('span');
+      word.className = 'word';
+      word.style.setProperty('--i',i);
+      word.textContent = part;
+      return [word,' '];
+    }));
     updateProduct(panel,1);
-    showDialog(details,productURL(product.slug));
+    details.morph = null;
+    const id = ++selection;
+    const open = () => showDialog(details,productURL(product.slug));
+    const source = link.querySelector('.card-media img');
+    const target = container.querySelector('img');
+    nameImage(null);
+    if (!source || !target || !document.startViewTransition || reduceMotion.matches || details.open) return open();
+    nameImage(source);
+    transitionPizza(async () => {
+      if (id !== selection) return;
+      nameImage(target);
+      open();
+      details.morph = finish => {
+        if (reduceMotion.matches) return finish();
+        nameImage(target);
+        transitionPizza(() => { nameImage(source); finish(); })
+          .finally(() => { if (named === source) nameImage(null); });
+      };
+      await Promise.race([target.decode().catch(()=>{}), new Promise(done => setTimeout(done,250))]);
+    }).finally(() => { if (id === selection && named === target) nameImage(null); });
   });
 });
 document.querySelectorAll('.product').forEach(panel => {
@@ -348,6 +426,7 @@ document.querySelectorAll('.product').forEach(panel => {
     const added = await changeQuantity(slug,quantity);
     control.disabled = false;
     if (added > 0) animateAddition(panel);
+    details.morph = null;
     if (details.open) closeDialog();
     updateProduct(panel,1);
     clearTimeout(timeout);
