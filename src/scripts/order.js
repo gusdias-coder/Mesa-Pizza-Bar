@@ -163,54 +163,101 @@ function renderBag() {
   subtotal.textContent = nextPrice;
   showReview(false);
 }
-function selectService() {
-  const pickup = bag.querySelector('input:checked').value === 'pickup';
-  const note = bag.querySelector('.service-note');
-  note.textContent = pickup
-    ? 'Retirada na Rua Dinarte Ribeiro, 17. A casa confirma o pedido pelo WhatsApp.'
-    : 'Prazo, taxa e disponibilidade são consultados no Goomer. A sacola não é transferida automaticamente.';
-  return pickup;
+const customer = bag.querySelector('#customer');
+const serviceKey = storageKey + ':service';
+const nextButton = bag.querySelector('[data-review]');
+const whatsapp = bag.querySelector('[data-whatsapp]');
+const back = bag.querySelector('[data-edit]');
+let service = 'pickup';
+let step = 0;
+function restoreService() {
+  if (!storageAvailable) return;
+  try { service = localStorage.getItem(serviceKey) === 'delivery' ? 'delivery' : 'pickup'; }
+  catch { memoryOnly(); }
 }
-
-function showReview(open) {
-  reviewing = open;
-  bag.querySelector('#bag-title').textContent = open ? 'Resumo do pedido' : 'Sua sacola';
-  bag.querySelector('fieldset').hidden = !cart.size || open;
-  bag.querySelector('.service-note').hidden = !cart.size;
-  bag.querySelector('.review').hidden = !open;
-  bag.querySelector('[data-edit]').hidden = !open;
-  bag.querySelector('[data-review]').hidden = open;
-  items.hidden = open;
-  const pickup = selectService();
-  if (!open) return;
-  const lines = Array.from(cart, ([slug, quantity]) => {
-    const {name,cents} = bySlug.get(slug);
-    return quantity + ' × ' + name + ' — ' + price(quantity * cents);
+function chooseService(value) {
+  service = value === 'delivery' ? 'delivery' : 'pickup';
+  try { localStorage.setItem(serviceKey,service); } catch { memoryOnly(); }
+}
+function field(name) {
+  return customer.elements.namedItem(name).value.trim().replace(/\s+/g,' ');
+}
+function makeMessage() {
+  const delivery = service === 'delivery';
+  const lines = Array.from(cart, ([slug,n]) => {
+    const item = bySlug.get(slug);
+    return n+' × '+item.name+' — '+price(n*item.cents);
   });
-  const message = [
-    pickup ? 'Olá! Gostaria de consultar a retirada destes itens:' : 'Entrega pelo Goomer',
-    ...lines,
-    'Subtotal de referência: '+price(total()),
-    pickup ? 'Podem confirmar a disponibilidade e o valor?' : 'Taxa de entrega a consultar.'
+  return [
+    'Olá, Mesa! Gostaria de fazer um pedido para '+(delivery?'entrega':'retirada')+'.',
+    'Nome: '+field('customerName'), '', ...lines,
+    'Subtotal: '+price(total()), '',
+    ...(delivery ? [
+      'Endereço: '+field('street')+', '+field('number'),
+      ...(field('extra') ? ['Complemento: '+field('extra')] : []),
+      'Bairro: '+field('district')+' • Cidade: '+field('city'),
+      ...(field('zip') ? ['CEP: '+field('zip')] : [])
+    ] : ['Retirada na Rua Dinarte Ribeiro, 17.']),
+    ...(field('notes') ? ['Observações: '+field('notes')] : []),
+    '', delivery ? 'Podem confirmar a entrega neste endereço, o frete, o total e o prazo?'
+      : 'Podem confirmar a disponibilidade, o total e o horário de retirada?'
   ].join('\n');
-  bag.querySelector('#review-label').textContent = pickup ? 'Prévia do WhatsApp' : 'Lista para o delivery';
-  // Mantém a prévia local. A URL nunca é usada para navegar na demonstração.
-  const url = new URL(pickup ? channels.pickup : channels.delivery);
-  if (pickup) url.searchParams.set('text', message);
-  bag.querySelector('.message').textContent = pickup ? url.searchParams.get('text') : message;
-  bag.querySelector('.copy-note').textContent = '';
 }
-bag.querySelector('fieldset').addEventListener('change',selectService);
-bag.querySelector('[data-review]').addEventListener('click', () => {
-  showReview(true);
+function showReview(stage) {
+  step = Number(stage);
+  reviewing = step > 0;
+  const delivery = service === 'delivery';
+  bag.querySelector('[value="'+service+'"]').checked = true;
+  bag.querySelector('#bag-title').textContent = ['Sua sacola','Seus dados','Resumo do pedido'][step];
+  bag.querySelector('fieldset').hidden = !cart.size || reviewing;
+  items.hidden = reviewing;
+  back.hidden = !reviewing;
+  back.setAttribute('aria-label',step===2?'Editar dados':'Voltar à sacola');
+  customer.hidden = step!==1;
+  customer.querySelector('.address').hidden = !delivery;
+  customer.querySelectorAll('.address input').forEach(el=>el.disabled=!delivery);
+  bag.querySelector('.review').hidden = step!==2;
+  bag.querySelector('.goomer').hidden = !cart.size || !delivery || step===1;
+  const note = bag.querySelector('.service-note');
+  note.hidden = !cart.size;
+  note.textContent = delivery
+    ? 'Consulte a área de entrega, o frete e o prazo pelo WhatsApp. Se preferir o Goomer, monte o pedido novamente por lá.'
+    : 'Retirada na Rua Dinarte Ribeiro, 17. Combine o horário com a Mesa.';
+  nextButton.hidden = step===2;
+  nextButton.firstChild.textContent = step===1?'Revisar pedido ':'Continuar ';
+  whatsapp.hidden = step!==2;
+  whatsapp.removeAttribute('href');
+  bag.querySelector('.message').textContent='';
+  if (step!==2) return;
+  const message = makeMessage();
+  const url = new URL(channels.pickup);
+  url.searchParams.set('text',message);
+  whatsapp.href = url.href;
+  bag.querySelector('#review-label').textContent = 'Confira antes de enviar';
+  bag.querySelector('.message').textContent = message;
+  bag.querySelector('.copy-note').textContent = 'No WhatsApp, toque em Enviar para falar com a Mesa.';
+}
+function advance(stage) {
+  showReview(stage);
   bag.querySelector('.drawer-body').scrollTop = 0;
   bag.scrollTop = 0;
-  bag.querySelector('[data-edit]').focus();
+  (reviewing ? back : nextButton).focus({preventScroll:true});
+}
+bag.querySelector('fieldset').addEventListener('change',e=>{
+  chooseService(e.target.value);
+  showReview(0);
 });
-bag.querySelector('[data-edit]').addEventListener('click', () => {
-  showReview(false);
-  bag.querySelector('[data-review]').focus();
-});
+customer.addEventListener('input',e=>e.target.setCustomValidity(''));
+function reviewDetails() {
+  for (const input of customer.querySelectorAll('input:enabled[required]')) {
+    input.setCustomValidity(input.value.trim() ? '' : 'Preencha este campo.');
+  }
+  if (customer.reportValidity()) advance(2);
+}
+customer.addEventListener('submit',e=>{ e.preventDefault(); reviewDetails(); });
+nextButton.addEventListener('click',()=>step===0 ? advance(1) : reviewDetails());
+back.addEventListener('click',()=>advance(Math.max(0,step-1)));
+bag.addEventListener('close',()=>{if(!bag.open) showReview(0);});
 bag.querySelector('[data-copy]').addEventListener('click', async () => {
   const note = bag.querySelector('.copy-note');
   try {
@@ -234,7 +281,8 @@ items.addEventListener('click', async event => {
 function openBag(service) {
   toast.hidden = true;
   readCart();
-  if (service) bag.querySelector('[value="'+service+'"]').checked = true;
+  if (service) chooseService(service);
+  else restoreService();
   renderBag();
   showDialog(bag);
   bag.querySelector('.drawer-body').scrollTop = 0;
@@ -243,12 +291,13 @@ document.querySelectorAll('[data-bag]').forEach(button => button.addEventListene
 document.querySelectorAll('[data-service]').forEach(button => button.addEventListener('click', () => {
   const service = button.dataset.service;
   if (cart.size) return openBag(service);
+  chooseService(service);
   const delivery = service === 'delivery';
   const info = document.querySelector('#info');
-  const title = delivery ? 'Entrega pelo Goomer' : 'Retirada na Mesa';
-  const description = delivery ? 'No delivery, o Goomer informa a taxa e o prazo para seu endereço.' : 'A retirada na Dinarte Ribeiro, 17, é combinada com a casa pelo WhatsApp.';
+  const title = delivery ? 'Entrega em casa' : 'Retirada na Mesa';
+  const description = delivery ? 'Informe seu endereço para consultar o frete e o prazo com a Mesa.' : 'A retirada na Dinarte Ribeiro, 17, é combinada com a casa pelo WhatsApp.';
   info.querySelector('h2').textContent = title;
-  info.querySelector('p').textContent = description+' Monte sua sacola para ver como fica o resumo, sem enviar um pedido.';
+  info.querySelector('p').textContent = description+' Escolha os itens e revise o pedido antes de abrir o WhatsApp.';
   showDialog(info);
 }));
 
@@ -309,12 +358,13 @@ document.querySelectorAll('.product').forEach(panel => {
   });
 });
 function sync() {
+  restoreService();
   readCart();
   if (reviewing) warn('A sacola mudou. Revise os itens antes de continuar.');
   renderBag();
 }
 window.addEventListener('storage', event => {
-  if (!event.key || event.key === storageKey) sync();
+  if (!event.key || event.key === storageKey || event.key === serviceKey) sync();
 });
 window.addEventListener('pageshow', event => {
   if (event.persisted) sync();

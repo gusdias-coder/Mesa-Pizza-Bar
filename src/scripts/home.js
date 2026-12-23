@@ -44,9 +44,12 @@ bindControls(frame, frame, async direction => {
   try {
     await image.decode();
   } catch {
-    image.classList.add('missing');
+    if (pendingImage !== image) return;
+    frame.querySelector('.slide-error').hidden = false;
+    return;
   }
   if (pendingImage !== image) return;
+  frame.querySelector('.slide-error').hidden = true;
   image.classList.add('replaced');
   frame.querySelector('img[aria-hidden]')?.remove();
   const old = frame.querySelector('img');
@@ -80,6 +83,7 @@ let position = 0;
 function displayPhoto(index) {
   position = (index + gallery.length) % gallery.length;
   const image = newImage(gallery[position], false);
+  viewer.querySelector('video')?.pause();
   viewer.replaceChildren(image);
   lightbox.querySelector('p').textContent = gallery[position][1];
   lightbox.querySelectorAll('[data-dir]').forEach(button=> button.hidden=false);

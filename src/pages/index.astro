@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 import Stamp from '../components/Stamp.astro';
 import Card from '../components/Card.astro';
-import {base, maps, instagram, bySlug} from '../data/catalog.js';
+import {channels, base, maps, instagram, bySlug} from '../data/catalog.js';
 import '../styles/home.css';
 
 const slides = [
@@ -44,6 +44,7 @@ const processo = [
           <source type="image/webp" media="(max-width:740px)" srcset={base+'fotos/carbonara-capa.webp'}/>
           <Photo name={slides[0][0]} alt={slides[0][1]} eager sizes="51vw"/>
         </picture>
+        <span role="status" class="slide-error" hidden>Essa foto não carregou. Tente outra.</span>
         <div class="slide-tools js-only">
           <div class="progress" aria-live="polite"><span>01</span><i></i>04</div>
           <div class="arrows">
@@ -130,7 +131,7 @@ const processo = [
       <div class="takeout-text">
         <div class="eyebrow">Delivery e retirada</div>
         <h2>Pizza <em>em casa.</em></h2>
-        <p>Escolha seus sabores e monte uma sacola de demonstração. A casa atende pelo Goomer para entrega e pelo WhatsApp para retirada.</p>
+        <p>Monte sua sacola e consulte a Mesa pelo WhatsApp para combinar a entrega ou a retirada. Para delivery, você também pode pedir pelo Goomer.</p>
         <div class="takeout-actions">
           <button class="cta js-only" data-service="delivery">Entrega <Icon name="arrow" size={19}/></button>
           <button class="cta outline js-only" data-service="pickup">Retirada <Icon name="bag" size={19}/></button>
@@ -149,7 +150,8 @@ const processo = [
       <a class="cta" href={maps} target="_blank" rel="noreferrer">Traçar rota <Icon name="external" size={19}/></a>
       <div class="visit-info">
         <h3>Horários e reservas</h3>
-        <p>Consulte a casa para confirmar os horários do salão e as reservas.</p>
+        <p>Consulte as datas e os horários disponíveis no Tagme.</p>
+        <a class="cta outline" style="margin:12px 0 16px" href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa <Icon name="external" size={18}/></a><br/>
         <a class="text-link" target="_blank" rel="noreferrer" href={instagram}><Icon name="instagram" size={18}/> @pizzamesa</a>
       </div>
     </div>

@@ -125,3 +125,14 @@ dialog::backdrop{background:rgb(18 26 18 / .57)}
  .dialog-detail .product-info strong{margin:12px 0}
  .dialog-detail .product-info small{margin-top:12px}
 }
+
+#customer,.address{display:grid;gap:16px}
+#customer{margin:24px 0}
+#customer label{display:grid;gap:6px;padding:0;border:none;font-weight:550;cursor:auto;min-width:0}
+#customer input,#customer textarea{width:100%;min-width:0;height:auto;padding:11px 12px;border:1px solid #989f8a;border-radius:10px;background:#fffdf6;font-weight:400;font-size:16px;resize:vertical}
+#customer h3{font-size:30px;margin:6px 0 0}
+.address-line{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:10px}
+.message{overflow-wrap:anywhere}
+.drawer-content h2{font-size:clamp(25px,8vw,38px)}
+.goomer{margin-top:8px}
+.slide-error{position:absolute;top:15px;right:12px;padding:8px 12px;background:var(--paper);border-radius:8px;font-size:14px;z-index:1}

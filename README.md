@@ -39,9 +39,9 @@ Esse comando configura `BASE_PATH=/Mesa-Pizza-Bar/` e `SITE_URL=https://gusdias-
 
 ## Limites da demonstração
 
-Não há pagamento, coleta de endereço, confirmação de reserva, envio de pedidos ou transferência da sacola ao Goomer. A retirada gera uma prévia local de texto para o WhatsApp. A entrega produz uma lista para conferência. A pessoa pode copiar o resumo. Não há credenciais, analytics, banco de dados ou painel administrativo.
+O cliente informa nome e, para entrega, endereço. A revisão monta uma mensagem para o WhatsApp da Mesa. O cliente precisa tocar em Enviar no WhatsApp. A Mesa confirma disponibilidade, frete e prazo. Goomer e Tagme abrem separadamente, sem transferência de sacola ou confirmação automática. Não há credenciais, analytics, banco de dados ou painel administrativo.
 
-A chave local `mesa:demo:sacola:v1` registra apenas identificadores dos itens, quantidades e últimos preços para reconciliação. O cálculo sempre usa o catálogo do build. Sem acesso ao armazenamento, a sacola funciona na página atual.
+A modalidade usa a chave separada mesa:demo:sacola:v1:service. O site não persiste nome, endereço ou observações. A chave local `mesa:demo:sacola:v1` registra apenas identificadores dos itens, quantidades e últimos preços para reconciliação. O cálculo sempre usa o catálogo do build. Sem acesso ao armazenamento, a sacola funciona na página atual.
 
 ## Verificação
 

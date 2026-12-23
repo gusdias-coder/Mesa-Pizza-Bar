@@ -2,6 +2,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const maps = 'https://www.google.com/maps/search/?api=1&query=Rua+Dinarte+Ribeiro%2C+17%2C+Moinhos+de+Vento%2C+Porto+Alegre%2C+RS';
 export const instagram = 'https://www.instagram.com/pizzamesa/';
 export const channels = {
+  reservations: 'https://reservation-widget.tagme.com.br/reservation/schedule/652ffb304790f4005b319525/reservationWidget',
   delivery: 'https://mesa-pizza.goomer.app/menu',
   pickup: 'https://wa.me/5551995916292',
 };

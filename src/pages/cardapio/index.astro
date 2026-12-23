@@ -42,16 +42,35 @@ import '../../styles/menu.css';
     const empty = document.querySelector<HTMLElement>('.no-results')!;
     const status = document.querySelector<HTMLElement>('.results')!;
     const normalize = (text:string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const aliases:Record<string,string> = {
+      pistachio:'pistache', pistacchio:'pistache', pistacho:'pistache',
+      mussarela:'mozzarella', mucarela:'mozzarella', mozarela:'mozzarella',
+      cheese:'queijo', mushroom:'shiitake', cogumelo:'shiitake', basil:'manjericao',
+      tomato:'tomate', water:'agua', mortadella:'mortadela', parmesan:'parmesao',
+      truffle:'tartufo', trufa:'tartufo', salami:'salame'
+    };
+    const words = (text:string) => (normalize(text).match(/[a-z0-9]+/g)||[]).map(word=>Object.hasOwn(aliases,word)?aliases[word]:word);
+    function matches(word:string, term:string) {
+      if (word.includes(term)) return true;
+      if (term.length<5 || Math.abs(term.length-word.length)>1) return false;
+      let i=0;
+      while(i<term.length && word[i]===term[i]) i++;
+      if (word.length!==term.length) return word.length>term.length
+        ? word.slice(i+1)===term.slice(i) : term.slice(i+1)===word.slice(i);
+      return word.slice(i+1)===term.slice(i+1) ||
+        (word[i]===term[i+1] && word[i+1]===term[i] && word.slice(i+2)===term.slice(i+2));
+    }
     function filter() {
-      const terms = normalize(input.value.trim()).split(/\s+/);
+      const terms = words(input.value);
       const category = document.querySelector('.filters [aria-pressed=true]')?.textContent;
       let count = 0;
       groups.forEach(group => {
         const matchesGroup = category === 'Todos' || group.dataset.group === category;
         let visible = 0;
         group.querySelectorAll<HTMLElement>('.card').forEach(card => {
-          const text = normalize(card.textContent || '');
-          card.hidden = !matchesGroup || !terms.every(term => text.includes(term));
+          const text = words([card.querySelector('h3')?.textContent,card.querySelector('p')?.textContent].join(' '));
+          if (text.some(w=>['mozzarella','parmesao','ricota','gorgonzola','burrata'].includes(w))) text.push('queijo');
+          card.hidden = !matchesGroup || !terms.every(term => text.some(word=>matches(word,term)));
           if (!card.hidden) visible++;
         });
         group.hidden = !visible;

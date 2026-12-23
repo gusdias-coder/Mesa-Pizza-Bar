@@ -1,5 +1,5 @@
 ---
-import {base, maps, instagram, categories, products, bySlug, photoURL} from '../data/catalog.js';
+import {channels, base, maps, instagram, categories, products, bySlug, photoURL} from '../data/catalog.js';
 import { existsSync } from 'node:fs';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
@@ -71,8 +71,8 @@ for (const item of products) {
         <div class="footer-top">
           <Logo/>
           <div><a href={maps} target="_blank" rel="noreferrer">Rua Dinarte Ribeiro, 17<br/>Moinhos de Vento, Porto Alegre</a></div>
-          <div><a href={base+'cardapio/'}>Cardápio</a><a href={base+'#pedido'}>Delivery e retirada</a></div>
-          <div><a href={instagram} target="_blank" rel="noreferrer">@pizzamesa <Icon name="external" size={15}/></a><span>WhatsApp (51) 99591-6292</span></div>
+          <div><a href={base+'cardapio/'}>Cardápio</a><a href={base+'#pedido'}>Delivery e retirada</a><a href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa</a></div>
+          <div><a href={instagram} target="_blank" rel="noreferrer">@pizzamesa <Icon name="external" size={15}/></a><a href={channels.pickup} target="_blank" rel="noreferrer">WhatsApp (51) 99591-6292</a></div>
           <a href="#principal" class="round" aria-label="Voltar ao topo"><Icon name="up"/></a>
         </div>
         <div class="footer-bottom"><span>Mesa Pizza & Bar</span><span>Demonstração não oficial da <b>Site.on</b></span></div>

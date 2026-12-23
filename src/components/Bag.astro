@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import {base} from '../data/catalog.js';
+import {base, channels} from '../data/catalog.js';
 ---
 <dialog class="drawer" id="bag" aria-labelledby="bag-title">
   <div class="drawer-content">
@@ -22,6 +22,23 @@ import {base} from '../data/catalog.js';
         <label><input type="radio" name="service" value="delivery"/> Entrega</label>
       </fieldset>
       <p class="service-note"></p>
+      <a class="text-link goomer" href={channels.delivery} target="_blank" rel="noreferrer" hidden>Abrir Goomer <Icon name="external" size={16}/></a>
+      <form id="customer" hidden>
+        <label>Seu nome<input name="customerName" required autocomplete="name" maxlength="70" /></label>
+        <div class="address" hidden>
+          <h3>Endereço de entrega</h3>
+          <div class="address-line">
+            <label>Rua ou avenida<input name="street" autocomplete="address-line1" required maxlength="110"/></label>
+            <label>Número<input name="number" required maxlength="12" placeholder="Nº ou s/n"/></label>
+          </div>
+          <label>Complemento (opcional)<input name="extra" autocomplete="address-line2" maxlength="80" placeholder="Apartamento, bloco ou referência"/></label>
+          <label>Bairro<input name="district" autocomplete="address-level3" required maxlength="65"/></label>
+          <label>Cidade<input name="city" autocomplete="address-level2" required maxlength="65" placeholder="Porto Alegre"/></label>
+          <label>CEP (opcional)<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}-?[0-9]{3}" maxlength="9" placeholder="00000-000"/></label>
+        </div>
+        <label>Observações (opcional)<textarea name="notes" maxlength="250" rows="3" placeholder="Algum detalhe para a equipe?"></textarea></label>
+        <small>O site não salva seus dados pessoais. Confira o resumo antes de abrir o WhatsApp.</small>
+      </form>
       <div class="review" hidden>
         <h3 id="review-label"></h3>
         <p class="message"></p>
@@ -31,8 +48,9 @@ import {base} from '../data/catalog.js';
     </div>
     <div class="drawer-bottom" hidden>
       <div class="subtotal"><span>Subtotal</span><span aria-live="polite"></span></div>
-      <small>Valores de referência, sem taxa de entrega. Demonstração sem envio de pedidos.</small>
-      <button type="button" class="cta" data-review>Revisar pedido <Icon name="arrow"/></button>
+      <small>Valores de referência, sem frete. A Mesa confirma o pedido pelo WhatsApp.</small>
+      <button type="button" class="cta" data-review>Continuar <Icon name="arrow"/></button>
+      <a class="cta" data-whatsapp hidden target="_blank" rel="noreferrer">Abrir WhatsApp <Icon name="external" size={18}/></a>
       <button type="button" class="continue" data-close>Continuar escolhendo</button>
     </div>
   </div>

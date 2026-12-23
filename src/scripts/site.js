@@ -51,11 +51,14 @@ document.querySelectorAll('img').forEach(image => {
 // O diálogo usa uma entrada temporária no histórico para que Voltar o feche.
 let activeDialog;
 let returnTo;
+let navigatingBack = false;
+let pendingDialog;
 export function showDialog(dialog, url) {
   if (activeDialog === dialog) return;
+  if (navigatingBack) pendingDialog = {dialog,url};
   if (!activeDialog) {
     returnTo = document.activeElement;
-    history.pushState({mesaDialog: true}, '', url || location.href);
+    if (!navigatingBack) history.pushState({mesaDialog: true}, '', url || location.href);
   } else {
     activeDialog.close();
     if (url) history.replaceState({mesaDialog:true}, '', url);
@@ -73,9 +76,20 @@ function dismiss() {
 export function closeDialog() {
   if (!activeDialog) return;
   dismiss();
-  if (history.state?.mesaDialog) history.back();
+  if (navigatingBack) { pendingDialog = null; return; }
+  if (history.state?.mesaDialog) {
+    navigatingBack = true;
+    history.back();
+  }
 }
 window.addEventListener('popstate', () => {
+  if (navigatingBack) {
+    navigatingBack = false;
+    const next = pendingDialog;
+    pendingDialog = null;
+    if (next && activeDialog === next.dialog) history.pushState({mesaDialog:true}, '', next.url || location.href);
+    return;
+  }
   dismiss();
   if (history.state?.mesaDialog && location.pathname !== originalPath) location.reload();
 });
