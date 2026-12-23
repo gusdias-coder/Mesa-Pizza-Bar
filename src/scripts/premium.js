@@ -50,9 +50,6 @@ if ($('.lightbox')) dragClose($('.viewer'), $('.lightbox'), () => true);
 
 const lite = navigator.connection?.saveData || (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
 root.classList.toggle('lite', lite);
-bag.querySelector('[data-whatsapp]').addEventListener('click', () => {
-  bag.querySelectorAll('.steps li').forEach((li, i) => { li.classList.add('done'); if (i === 3) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current'); });
-});
 const details = $('#details');
 dragClose(details.querySelector('.product-photo'), details, () => innerWidth <= 600);
 

@@ -16,7 +16,7 @@
 @media(prefers-reduced-motion:no-preference){
  @media(max-width:600px){.drawer[open]{animation:sheet .3s ease-out}}
  #customer:not([hidden]),.review:not([hidden]),.address:not([hidden]){animation:step-in .35s ease-out}
- .drawer [data-whatsapp]:not([hidden]){animation:ready .7s ease .3s 2}
+ .drawer [data-copy]:not([hidden]){animation:ready .7s ease .3s 2}
  .bag-row.entering{animation:step-in .3s ease-out both}
  .hero-frame picture img,.hero-frame>img{scale:1.02;translate:var(--px,0) var(--py,0);transition:translate .4s ease-out}
  .intro .hero-frame picture img,.hero-frame>img{animation:approach 8s ease-out both}

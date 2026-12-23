@@ -7,8 +7,8 @@ import Card from '../components/Card.astro';
 import {channels, base, maps, instagram, bySlug} from '../data/catalog.js';
 import '../styles/home.css';
 
-const review = channels.review || channels.pickup+'?text='+encodeURIComponent('Olá, Mesa! Queria contar como foi minha visita à pizzaria na Rua Dinarte Ribeiro, 17. ');
-const reviewLabel = channels.review ? 'Avaliar no Google' : 'Contar pelo WhatsApp';
+const review = channels.review || channels.pickup;
+const reviewLabel = channels.review ? 'Avaliar no Google (canal oficial)' : 'WhatsApp oficial da Mesa';
 const slides = [
   ['carbonara', 'Carbonara com bacon e parmesão sobre uma mesa de madeira'],
   ['forno', 'Borda tostada de uma pizza napolitana na grelha'],
@@ -36,7 +36,7 @@ const processo = [
       <p>Clássicos de Nápoles, receitas da casa e bons drinks pra acompanhar.</p>
       <div class="hero-actions">
         <a class="cta" href={base+'cardapio/'}>Ver cardápio <Icon name="arrow"/></a>
-        <a class="text-link" target="_blank" rel="noreferrer" href={channels.pickup}><Icon name="whatsapp" size={22}/> WhatsApp</a>
+        <a class="text-link" target="_blank" rel="noreferrer" href={channels.pickup}><Icon name="whatsapp" size={22}/> WhatsApp oficial</a>
       </div>
     </div>
     <div class="hero-visual">
@@ -134,7 +134,7 @@ const processo = [
       <div class="takeout-text">
         <div class="eyebrow">Delivery e retirada</div>
         <h2>Pizza <em>em casa.</em></h2>
-        <p>Monte sua sacola e consulte a Mesa pelo WhatsApp para combinar a entrega ou a retirada. Para delivery, você também pode pedir pelo Goomer.</p>
+        <p>Monte sua sacola e veja uma prévia de como o pedido chegaria ao WhatsApp. Nesta demonstração, nada é enviado à pizzaria.</p>
         <div class="takeout-actions">
           <button class="cta js-only" data-service="delivery">Entrega <Icon name="arrow" size={19}/></button>
           <button class="cta outline js-only" data-service="pickup">Retirada <Icon name="bag" size={19}/></button>
@@ -152,10 +152,10 @@ const processo = [
       <p>Rua Dinarte Ribeiro, 17<br/>Moinhos de Vento, Porto Alegre, RS</p>
       <div class="visit-actions">
         <a class="cta" href={maps} target="_blank" rel="noreferrer">Como chegar <Icon name="external" size={18}/></a>
-        <a class="cta outline" href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa <Icon name="external" size={18}/></a>
+        <a class="cta outline" href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa (oficial) <Icon name="external" size={18}/></a>
       </div>
       <div class="visit-actions">
-        <a class="text-link" href={channels.pickup} target="_blank" rel="noreferrer"><Icon name="whatsapp"/>WhatsApp</a>
+        <a class="text-link" href={channels.pickup} target="_blank" rel="noreferrer"><Icon name="whatsapp"/>WhatsApp oficial</a>
         <a class="text-link" href={instagram} target="_blank" rel="noreferrer"><Icon name="instagram"/>@pizzamesa</a>
       </div>
       <div class="visit-info">
@@ -168,7 +168,7 @@ const processo = [
     <button class="round close" aria-label="Fechar convite"><Icon name="close"/></button>
     <Stamp suffix="invite"/>
     <h3 id="invite-title">Já sentou <em>à nossa mesa?</em></h3>
-    <p>{channels.review ? 'Conte no Google como foi sua experiência na Mesa Pizza & Bar.' : 'Da primeira fatia ao atendimento, conte pra nossa equipe como foi sua visita.'}</p>
+    <p>{channels.review ? 'Avaliações reais são feitas no perfil oficial da pizzaria.' : 'Para falar sobre uma visita real, use o canal oficial da pizzaria.'}</p>
     <a class="cta rating" href={review} target="_blank" rel="noreferrer">{reviewLabel} <Icon name="external" size={16}/></a>
     <button class="text-link later">Agora não</button>
   </aside>

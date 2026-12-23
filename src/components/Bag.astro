@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import {base, channels} from '../data/catalog.js';
+import {base} from '../data/catalog.js';
 ---
 <dialog class="drawer" id="bag" aria-labelledby="bag-title">
   <div class="drawer-content">
@@ -9,8 +9,9 @@ import {base, channels} from '../data/catalog.js';
       <h2 id="bag-title">Sua sacola</h2>
       <button class="round" aria-label="Fechar sacola" autofocus data-close><Icon name="close"/></button>
     </header>
-    <ol class="steps" aria-label="Etapas do pedido" hidden><li>Sacola</li><li>Dados</li><li>Revisão</li><li>WhatsApp</li></ol>
+    <ol class="steps" aria-label="Etapas do pedido" hidden><li>Sacola</li><li>Dados fictícios</li><li>Prévia</li></ol>
     <div class="drawer-body">
+      <p class="demo-order-note"><strong>Modo demonstração</strong> · Nenhum pedido real será enviado.</p>
       <p role="status" class="warning" hidden></p>
       <div class="bag-empty">
         <Icon name="bag" size={55}/><h3>Sua sacola está vazia</h3>
@@ -23,35 +24,34 @@ import {base, channels} from '../data/catalog.js';
         <label><input type="radio" name="service" value="delivery"/> Entrega</label>
       </fieldset>
       <p class="service-note"></p>
-      <a class="text-link goomer" href={channels.delivery} target="_blank" rel="noreferrer" hidden>Abrir Goomer <Icon name="external" size={16}/></a>
-      <form id="customer" hidden>
-        <label>Seu nome<input name="customerName" required autocomplete="name" maxlength="70" /></label>
+      <form id="customer" autocomplete="off" hidden>
+        <small>Dados de exemplo preenchidos para testar o fluxo. Não informe dados pessoais.</small>
+        <label>Nome fictício<input name="customerName" readonly value="Cliente Demo" /></label>
         <div class="address" hidden>
           <h3>Endereço de entrega</h3>
           <div class="address-line">
-            <label>Rua ou avenida<input name="street" autocomplete="address-line1" required maxlength="110"/></label>
-            <label>Número<input name="number" required maxlength="12" placeholder="Nº ou s/n"/></label>
+            <label>Rua ou avenida<input name="street" readonly value="Rua de Exemplo"/></label>
+            <label>Número<input name="number" readonly value="123"/></label>
           </div>
-          <label>Complemento (opcional)<input name="extra" autocomplete="address-line2" maxlength="80" placeholder="Apartamento, bloco ou referência"/></label>
-          <label>Bairro<input name="district" autocomplete="address-level3" required maxlength="65"/></label>
-          <label>Cidade<input name="city" autocomplete="address-level2" required maxlength="65" placeholder="Porto Alegre"/></label>
-          <label>CEP (opcional)<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}-?[0-9]{3}" maxlength="9" placeholder="00000-000"/></label>
+          <label>Complemento (opcional)<input name="extra" readonly value="Exemplo"/></label>
+          <label>Bairro<input name="district" readonly value="Bairro Demo"/></label>
+          <label>Cidade<input name="city" readonly value="Cidade Demo"/></label>
+          <label>CEP (opcional)<input name="zip" readonly value="00000-000"/></label>
         </div>
-        <label>Observações (opcional)<textarea name="notes" maxlength="250" rows="3" placeholder="Algum detalhe para a equipe?"></textarea></label>
-        <small>O site não salva seus dados pessoais. Confira o resumo antes de abrir o WhatsApp.</small>
+        <label>Observações (opcional)<textarea name="notes" readonly rows="3">Pedido fictício para demonstração.</textarea></label>
+        <small>Confira a prévia de como o pedido chegaria ao WhatsApp em um site real.</small>
       </form>
       <div class="review" hidden>
         <h3 id="review-label"></h3>
         <p class="message"></p>
-        <button class="text-link" data-copy><Icon name="copy" size={18}/> Copiar resumo</button>
         <p class="copy-note" role="status"></p>
       </div>
     </div>
     <div class="drawer-bottom" hidden>
       <div class="subtotal"><span>Subtotal</span><span aria-live="polite"></span></div>
-      <small>Valores de referência, sem frete. A Mesa confirma o pedido pelo WhatsApp.</small>
+      <small>Valores de referência, sem frete. Esta sacola não realiza encomendas.</small>
       <button type="button" class="cta" data-review>Continuar <Icon name="arrow"/></button>
-      <a class="cta" data-whatsapp hidden target="_blank" rel="noreferrer">Abrir WhatsApp <Icon name="external" size={18}/></a>
+      <button type="button" class="cta" data-copy hidden>Copiar pedido de teste <Icon name="copy" size={18}/></button>
       <button type="button" class="continue" data-close>Continuar escolhendo</button>
     </div>
   </div>

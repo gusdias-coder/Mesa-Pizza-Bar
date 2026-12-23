@@ -128,3 +128,9 @@ html:not(:has(:target)) .navigation .logo{animation:arrive .22s ease}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* A demonstração permanece identificada sem interferir no cabeçalho ou nas animações. */
+.demo-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;background:var(--dark);color:var(--paper);padding:7px 16px;text-align:center;font-size:12px;line-height:1.4}
+.demo-banner a{text-decoration:underline;text-underline-offset:3px}
+.demo-order-note{margin:16px 0 8px;padding:10px 12px;border-radius:8px;background:var(--pale);color:var(--ink);font-size:13px}
+#customer input[readonly],#customer textarea[readonly]{background:var(--pale)}

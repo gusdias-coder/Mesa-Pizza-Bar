@@ -20,7 +20,7 @@ const {item} = Astro.props;
         {Array.from({length:20},(_,i)=><option value={i+1}>{i+1}</option>)}
       </select></label>
       <small data-guide></small>
-      <a data-ask target="_blank" rel="noreferrer">Consultar a Mesa pelo WhatsApp</a>
+      <small data-ask>Medidas e rendimento sujeitos à confirmação.</small>
     </div>
     <strong data-price>{price(item?.cents)}</strong>
     <div class="purchase js-only">

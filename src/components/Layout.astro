@@ -28,7 +28,7 @@ for (const item of products) {
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <title>{title} | Mesa Pizza & Bar · Demonstração</title>
-    <meta name="description" content={description}/>
+    <meta name="description" content={'Demonstração não oficial Site.on. '+description}/>
     <meta name="robots" content="noindex,nofollow"/>
     <meta name="theme-color" content="#f9f6ed"/>
     {active==='home' && <script is:inline>
@@ -43,8 +43,8 @@ for (const item of products) {
     {active==='home' && <link rel="preload" as="image" type="image/avif" media="(max-width: 740px)" href={base+'fotos/carbonara-capa.avif'} fetchpriority="high"/>}
     {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname,Astro.site).href}/>}
     <meta property="og:locale" content="pt_BR"/>
-    <meta property="og:title" content={title+' | Mesa Pizza & Bar'}/>
-    <meta property="og:description" content={description}/>
+    <meta property="og:title" content={title+' | Mesa Pizza & Bar · Demonstração Site.on'}/>
+    <meta property="og:description" content={'Demonstração não oficial Site.on. '+description}/>
     <meta property="og:type" content="website"/>
     <meta property="og:image" content={Astro.site ? new URL(share,Astro.site).href : share}/>
     <link rel="icon" type="image/png" href={base+'favicon.png'}/>
@@ -58,12 +58,13 @@ for (const item of products) {
   </head>
   <body data-section={active}>
     <a class="skip" href="#principal">Pular para o conteúdo</a>
+    <div class="demo-banner" role="note"><strong>Demonstração Site.on</strong><span>Site não oficial · teste sem realizar pedidos.</span><a href="#canais-oficiais">Canais oficiais da Mesa</a></div>
     <header class="masthead">
       <div class="wrap navigation">
         <Logo/>
         <nav aria-label="Principal" id="navigation">
           {links.map(([name,url,id])=><a data-section-link={id} aria-current={id===active?'page':undefined} href={url}>{name}</a>)}
-          <a class="contact" href={channels.pickup} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={20}/>WhatsApp</a>
+          <a class="contact" href={channels.pickup} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={20}/>WhatsApp oficial</a>
           <a class="contact" href={instagram} target="_blank" rel="noreferrer"><Icon name="instagram" size={19}/>Instagram</a>
         </nav>
         <div class="utilities">
@@ -83,8 +84,8 @@ for (const item of products) {
         <div class="footer-top">
           <Logo/>
           <div><a href={maps} target="_blank" rel="noreferrer">Rua Dinarte Ribeiro, 17<br/>Moinhos de Vento, Porto Alegre</a></div>
-          <div><a href={base+'cardapio/'}>Cardápio</a><a href={base+'#pedido'}>Delivery e retirada</a><a href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa</a></div>
-          <div><a href={instagram} target="_blank" rel="noreferrer">@pizzamesa <Icon name="external" size={15}/></a><a href={channels.pickup} target="_blank" rel="noreferrer">WhatsApp (51) 99591-6292</a></div>
+          <div><a href={base+'cardapio/'}>Cardápio</a><a href={base+'#pedido'}>Delivery e retirada</a><a href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa (canal oficial)</a></div>
+          <div id="canais-oficiais"><strong>Canais oficiais da Mesa</strong><a href={instagram} target="_blank" rel="noreferrer">@pizzamesa <Icon name="external" size={15}/></a><a href={channels.pickup} target="_blank" rel="noreferrer">WhatsApp oficial (51) 99591-6292</a></div>
           <a href="#principal" class="round" aria-label="Voltar ao topo"><Icon name="up"/></a>
         </div>
         <div class="footer-bottom"><span>Mesa Pizza & Bar</span><span>Demonstração não oficial da <b>Site.on</b></span></div>
