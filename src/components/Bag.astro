@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import {base} from '../data/catalog.js';
+---
+<dialog class="drawer" id="bag" aria-labelledby="bag-title">
+  <div class="drawer-content">
+    <header>
+      <button type="button" class="round" data-edit hidden aria-label="Voltar à sacola"><Icon name="back"/></button>
+      <h2 id="bag-title">Sua sacola</h2>
+      <button class="round" aria-label="Fechar sacola" autofocus data-close><Icon name="close"/></button>
+    </header>
+    <div class="drawer-body">
+      <p role="status" class="warning" hidden></p>
+      <div class="bag-empty">
+        <Icon name="bag" size={55}/><h3>Sua sacola está vazia</h3>
+        <a class="cta" href={base+'cardapio/'}>Explorar cardápio <Icon name="arrow"/></a>
+      </div>
+      <div id="bag-items"></div>
+      <fieldset hidden>
+        <legend>Como prefere receber?</legend>
+        <label><input type="radio" name="service" value="pickup" checked/> Retirada</label>
+        <label><input type="radio" name="service" value="delivery"/> Entrega</label>
+      </fieldset>
+      <p class="service-note"></p>
+      <div class="review" hidden>
+        <h3 id="review-label"></h3>
+        <p class="message"></p>
+        <button class="text-link" data-copy><Icon name="copy" size={18}/> Copiar resumo</button>
+        <p class="copy-note" role="status"></p>
+      </div>
+    </div>
+    <div class="drawer-bottom" hidden>
+      <div class="subtotal"><span>Subtotal</span><span aria-live="polite"></span></div>
+      <small>Valores de referência, sem taxa de entrega. Demonstração sem envio de pedidos.</small>
+      <button type="button" class="cta" data-review>Revisar pedido <Icon name="arrow"/></button>
+      <button type="button" class="continue" data-close>Continuar escolhendo</button>
+    </div>
+  </div>
+</dialog>
+<template id="bag-row">
+  <article class="bag-row">
+    <div class="bag-thumb"><Icon name="glass" size={28}/></div>
+    <div class="row-details"><h3></h3>
+      <div class="stepper">
+        <button type="button" data-minus>−</button>
+        <output></output>
+        <button type="button" data-plus>+</button>
+      </div>
+    </div>
+    <div class="row-total"><strong></strong><button type="button" data-remove>Remover</button></div>
+  </article>
+</template>
+<div class="toast js-only" role="status" hidden><Icon name="check" size={19}/><span></span><button data-bag>Ver sacola</button></div>

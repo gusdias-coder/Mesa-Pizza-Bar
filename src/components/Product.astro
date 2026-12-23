@@ -1,0 +1,26 @@
+---
+import {price, photoURL, revision} from '../data/catalog.js';
+import Icon from './Icon.astro';
+const {item} = Astro.props;
+---
+<div class:list={['product', {drink:item?.category==='Bebidas'}]} data-product={item?.slug || ''}>
+  <div class="product-photo">
+    {item?.photo && <img src={photoURL(item.photo)} alt={item.name} fetchpriority="high"/>}
+    <span class="empty-photo" hidden={!!item?.photo}><Icon name="glass" size={56}/></span>
+  </div>
+  <div class="product-info">
+    <span class="eyebrow" data-category>{item?.category}</span>
+    {item ? <h1>{item.name}</h1> : <h2 id="item-title"></h2>}
+    <p data-description>{item?.description}</p>
+    <strong data-price>{price(item?.cents)}</strong>
+    <div class="purchase js-only">
+      <div class="stepper">
+        <button type="button" data-minus aria-label="Diminuir quantidade">−</button>
+        <output aria-label="Quantidade">1</output>
+        <button type="button" data-plus aria-label="Aumentar quantidade">+</button>
+      </div>
+      <button type="button" class="cta" data-add>Adicionar à sacola <Icon name="bag" size={19}/></button>
+    </div>
+    <small>Preço de referência do delivery em {revision}.<br/>Demonstração sem envio de pedidos.</small>
+  </div>
+</div>

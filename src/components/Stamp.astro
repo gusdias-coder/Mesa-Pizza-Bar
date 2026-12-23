@@ -1,0 +1,20 @@
+---
+import {photoURL} from '../data/catalog.js';
+---
+<div class="stamp" aria-hidden="true">
+  <svg viewBox="0 0 140 140" width="140" height="140">
+    <defs>
+      <path id="cima" d="M 17 70 A 53 53 0 0 1 123 70"/>
+      <path id="baixo" d="M 10 70 A 60 60 0 0 0 130 70"/>
+      <filter id="tinta" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.375  0 0 0 0 0.18  -6 2 0 0 2.67"/>
+      </filter>
+    </defs>
+    <circle cx="70" cy="70" r="68.8" fill="var(--paper)" stroke="currentColor" stroke-width="1.3"/>
+    <circle cx="70" cy="70" r="64.5" fill="none" stroke="currentColor" stroke-width=".75"/>
+    <text><textPath href="#cima" startOffset="50%">NAPOLETANA</textPath></text>
+    <text><textPath href="#baixo" startOffset="50%">DRINKS &amp; FUN</textPath></text>
+    <g fill="currentColor"><path d="m14 65 1.6 3.4L19 70l-3.4 1.6L14 75l-1.6-3.4L9 70l3.4-1.6z"/><path d="m126 65 1.6 3.4L131 70l-3.4 1.6L126 75l-1.6-3.4L121 70l3.4-1.6z"/></g>
+  </svg>
+  <span><img src={photoURL('azulejo-600')} width="600" height="800" alt=""/></span>
+</div>

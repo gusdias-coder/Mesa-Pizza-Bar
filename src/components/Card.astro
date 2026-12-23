@@ -1,0 +1,16 @@
+---
+import {price, productURL, photoURL} from '../data/catalog.js';
+import Icon from './Icon.astro';
+const {item} = Astro.props;
+---
+<a class:list={['card', {drink:item.category==='Bebidas'}]} href={productURL(item.slug)} data-slug={item.slug}>
+  <div class="card-media">
+    {item.photo ? <img loading="lazy" src={photoURL(item.photo === 'carbonara' ? 'carbonara-600' : item.photo)} alt=""/> :
+      <Icon name="glass" size={35}/>}
+  </div>
+  <div class="card-content">
+    <h3>{item.name}</h3>
+    {item.description && <p>{item.description}</p>}
+    <div class="card-foot"><strong>{price(item.cents)}</strong><span class="round"><Icon name="plus" size={19}/></span></div>
+  </div>
+</a>

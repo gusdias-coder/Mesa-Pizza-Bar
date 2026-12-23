@@ -1,0 +1,75 @@
+---
+import Layout from '../../components/Layout.astro';
+import Card from '../../components/Card.astro';
+import Icon from '../../components/Icon.astro';
+import {products, categories, revision} from '../../data/catalog.js';
+import '../../styles/menu.css';
+---
+<Layout title="Cardápio de pizzas e bebidas" active="menu">
+  <div class="wrap menu-page section">
+    <div class="menu-heading">
+      <div>
+        <h1>Nosso <em>cardápio</em></h1>
+        <p>Demonstração com preços do Goomer de {revision}.</p>
+      </div>
+      <label class="search-box js-only">
+        <Icon name="search" size={21}/>
+        <input type="search" placeholder="Buscar por nome ou ingrediente" aria-label="Buscar por nome ou ingrediente" maxlength="100"/>
+      </label>
+    </div>
+    <div class="filters js-only" role="group" aria-label="Filtrar por categoria">
+      {['Todos',...categories].map(name=>
+        <button type="button" aria-pressed={name==='Todos'?'true':'false'}>{name}</button>
+      )}
+    </div>
+    <div role="status" class="sr-only results"></div>
+    <div class="no-results" hidden>
+      <h2>Nenhum item encontrado</h2>
+      <p>Experimente buscar outro sabor ou ingrediente.</p>
+      <button class="cta outline">Limpar filtros</button>
+    </div>
+    {categories.map(category=>
+      <section class="menu-group" data-group={category}>
+        <h2>{category}</h2>
+        <div class="menu-list">{products.filter(product=>product.category===category).map(item=><Card item={item}/>)}</div>
+      </section>
+    )}
+  </div>
+  <script>
+    const input = document.querySelector<HTMLInputElement>('.search-box input')!;
+    const filters = document.querySelectorAll<HTMLButtonElement>('.filters button');
+    const groups = document.querySelectorAll<HTMLElement>('.menu-group');
+    const empty = document.querySelector<HTMLElement>('.no-results')!;
+    const status = document.querySelector<HTMLElement>('.results')!;
+    const normalize = (text:string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function filter() {
+      const terms = normalize(input.value.trim()).split(/\s+/);
+      const category = document.querySelector('.filters [aria-pressed=true]')?.textContent;
+      let count = 0;
+      groups.forEach(group => {
+        const matchesGroup = category === 'Todos' || group.dataset.group === category;
+        let visible = 0;
+        group.querySelectorAll<HTMLElement>('.card').forEach(card => {
+          const text = normalize(card.textContent || '');
+          card.hidden = !matchesGroup || !terms.every(term => text.includes(term));
+          if (!card.hidden) visible++;
+        });
+        group.hidden = !visible;
+        count += visible;
+      });
+      empty.hidden = count > 0;
+      status.textContent = count === 1 ? '1 resultado' : count+' resultados';
+    }
+    filters.forEach(button => button.addEventListener('click', () => {
+      filters.forEach(item => item.setAttribute('aria-pressed', String(button === item)));
+      filter();
+    }));
+    input.addEventListener('input', filter);
+    empty.querySelector('button')!.addEventListener('click', () => {
+      input.value = '';
+      filters[0].click();
+      input.focus();
+    });
+    window.addEventListener('pageshow', filter);
+  </script>
+</Layout>

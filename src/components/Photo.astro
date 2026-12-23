@@ -1,0 +1,7 @@
+---
+import {photoURL} from '../data/catalog.js';
+const {name, alt, eager=false, sizes='(max-width: 740px) 100vw, 50vw', class: className} = Astro.props;
+const height = name === 'carbonara' ? 1917 : name === 'forno' ? 1080 : 1440;
+---
+<img class={className} src={photoURL(name)} srcset={photoURL(name+'-600')+' 600w, '+photoURL(name)+' 1080w'}
+  width="1080" height={height} alt={alt} sizes={sizes} decoding="async" loading={eager?'eager':'lazy'} fetchpriority={eager?'high':'auto'} />
