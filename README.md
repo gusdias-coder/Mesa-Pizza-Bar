@@ -26,7 +26,7 @@ Para conferir as páginas com o prefixo do GitHub Pages, use em Linux ou macOS o
 npm run build:pages
 ```
 
-Esse comando configura `BASE_PATH=/Mesa-Pizza-Bar/` e `SITE_URL=https://gusdias-coder.github.io` e gera `docs/` com `.nojekyll`. A origem configurada para o GitHub Pages é a pasta `/docs` na branch `main`. Após alterar os fontes, gere o site novamente e inclua os fontes e `docs/` no mesmo commit. Confira a execução de **pages build and deployment** e a versão servida. Não edite arquivos gerados manualmente. Para outro domínio ou caminho, ajuste o script e preserve a barra final do caminho.
+Esse comando configura `BASE_PATH=/Mesa-Pizza-Bar/` e `SITE_URL=https://gusdias-coder.github.io` e gera `docs/` com `.nojekyll`. A origem configurada para o GitHub Pages é a raiz da branch `gh-pages`. Após alterar os fontes, gere o site novamente e inclua os fontes e `docs/` no mesmo commit da `main`. Para publicar, copie apenas o conteúdo de `docs/`, incluindo `.nojekyll`, para a raiz da branch `gh-pages` e envie a atualização dessa branch. Alterar a `main` por si só não atualiza o site. Confira a execução de **pages build and deployment** e a versão servida. Não edite arquivos gerados manualmente. Para outro domínio ou caminho, ajuste o script e preserve a barra final do caminho.
 
 ## Conteúdo e manutenção
 
