@@ -99,7 +99,7 @@
 .viewer{display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
 .viewer img,.viewer video{max-height:78dvh;height:auto;width:auto;max-width:100%;object-fit:contain}
 .viewer img{animation:change .22s}
-.viewer video{aspect-ratio:9/16}
+.viewer video{aspect-ratio:9/16;width:min(100%,43.875dvh);background:#171e17}
 .lightbox-footer{margin:14px auto 0;display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(100%,580px)}
 .lightbox-footer p{color:var(--paper);text-align:center}
 .lightbox-footer .round{color:var(--paper)}
@@ -156,6 +156,7 @@
  .gallery .text-link{font-size:14px}
  .lightbox .close{top:-28px;right:0}
  .viewer img,.viewer video{max-height:71dvh}
+ .viewer video{width:min(100%,39.9375dvh)}
 }
 @media(max-width:550px){
  .shelf{--columns:1;grid-auto-columns:88%;margin-right:calc(-1 * var(--gutter));padding-right:var(--gutter)}
@@ -178,7 +179,7 @@
 }
 @media(max-height:500px){
  .viewer img,.viewer video{max-height:64dvh}
+ .viewer video{width:min(100%,36dvh)}
  .lightbox .close{top:0;right:0}
  .lightbox-footer{margin-top:6px}
 }
-html:has(:target) .hero *,html:has(:target) .hero-frame:after{animation:none}

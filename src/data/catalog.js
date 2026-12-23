@@ -2,6 +2,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const maps = 'https://www.google.com/maps/search/?api=1&query=Rua+Dinarte+Ribeiro%2C+17%2C+Moinhos+de+Vento%2C+Porto+Alegre%2C+RS';
 export const instagram = 'https://www.instagram.com/pizzamesa/';
 export const channels = {
+  review: null,
   reservations: 'https://reservation-widget.tagme.com.br/reservation/schedule/652ffb304790f4005b319525/reservationWidget',
   delivery: 'https://mesa-pizza.goomer.app/menu',
   pickup: 'https://wa.me/5551995916292',
@@ -88,6 +89,31 @@ export const products = [
   { slug: 'corona-cero', name: 'Corona Cero', category: 'Bebidas', cents: 1800 }
 ];
 
+for (const product of products) {
+  if (!product.photo) {
+    product.photo = 'salao-600';
+    product.photoNote = 'Salão da Mesa';
+    product.photoAlt = 'Quadros e luminária no salão da Mesa';
+  }
+  if (['Clássicas','Da casa','Dolci'].includes(product.category)) {
+    product.sizes ??= [{ id:'original', label:'Tamanho a confirmar', cents:product.cents }];
+    product.cents = product.sizes.find(size => size.cents != null)?.cents ?? null;
+  }
+}
+
+// Só use original para a opção correspondente ao item vendido anteriormente.
+export const variants = new Map();
+for (const item of products) {
+  for (const size of item.sizes || [{id:'original', cents:item.cents}]) {
+    const slug = size.id === 'original' ? item.slug : item.slug+'~'+size.id;
+    if (!/^[a-z0-9-]+$/.test(size.id) || variants.has(slug) ||
+        (size.cents !== null && (!Number.isSafeInteger(size.cents) || size.cents < 0))) {
+      throw Error('Variante inválida em '+item.slug);
+    }
+    size.key = slug;
+    variants.set(slug,{...item,slug,cents:size.cents,name:size.label ? item.name+' · '+size.label : item.name});
+  }
+}
 export const bySlug = new Map(products.map(product => [product.slug, product]));
 export const price = cents => cents == null ? 'Preço a confirmar' : (cents / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 export const photoURL = name => base + 'fotos/' + name + '.webp';

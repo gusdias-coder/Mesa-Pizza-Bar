@@ -7,10 +7,12 @@ import Card from '../components/Card.astro';
 import {channels, base, maps, instagram, bySlug} from '../data/catalog.js';
 import '../styles/home.css';
 
+const review = channels.review || channels.pickup+'?text='+encodeURIComponent('Olá, Mesa! Queria contar como foi minha visita à pizzaria na Rua Dinarte Ribeiro, 17. ');
+const reviewLabel = channels.review ? 'Avaliar no Google' : 'Contar pelo WhatsApp';
 const slides = [
   ['carbonara', 'Carbonara com bacon e parmesão sobre uma mesa de madeira'],
   ['forno', 'Borda tostada de uma pizza napolitana na grelha'],
-  ['salada', 'Finalização da Insalatta Della Casa'],
+  ['massa', 'Massa na bancada da Mesa'],
   ['salao', 'Parede de tijolos com quadros e iluminação quente no salão']
 ];
 const highlights = ['margherita', 'mortadella', 'diavola', 'carbonara', 'terra-tartufo', 'nutella-pistacchio'];
@@ -31,10 +33,10 @@ const processo = [
     <div class="hero-text">
       <div class="eyebrow"><Icon name="pin" size={17}/> Moinhos de Vento, Porto Alegre</div>
       <h1 id="headline">Pizza napolitana<br/><em>para dividir.</em></h1>
-      <p>Clássicos italianos, pizzas autorais e bons drinks pra acompanhar a conversa.</p>
+      <p>Clássicos de Nápoles, receitas da casa e bons drinks pra acompanhar.</p>
       <div class="hero-actions">
-        <a class="cta" href={base+'cardapio/'}>Explorar cardápio <Icon name="arrow"/></a>
-        <a class="text-link" href="#visita">Como chegar <Icon name="external" size={18}/></a>
+        <a class="cta" href={base+'cardapio/'}>Ver cardápio <Icon name="arrow"/></a>
+        <a class="text-link" target="_blank" rel="noreferrer" href={channels.pickup}><Icon name="whatsapp" size={22}/> WhatsApp</a>
       </div>
     </div>
     <div class="hero-visual">
@@ -46,8 +48,9 @@ const processo = [
         </picture>
         <span role="status" class="slide-error" hidden>Essa foto não carregou. Tente outra.</span>
         <div class="slide-tools js-only">
-          <div class="progress" aria-live="polite"><span>01</span><i></i>04</div>
+          <div class="progress" aria-live="off"><span>01</span><i></i>04</div>
           <div class="arrows">
+            <button type="button" class="round rotation" aria-label="Pausar carrossel"><Icon name="pause"/><Icon name="play" size={18}/></button>
             <button class="round" aria-label="Foto anterior" data-dir="-1"><Icon name="back"/></button>
             <button class="round" aria-label="Próxima foto" data-dir="1"><Icon name="arrow"/></button>
           </div>
@@ -147,15 +150,28 @@ const processo = [
       <div class="eyebrow">Visite-nos</div>
       <h2>Senta <em>com a gente.</em></h2>
       <p>Rua Dinarte Ribeiro, 17<br/>Moinhos de Vento, Porto Alegre, RS</p>
-      <a class="cta" href={maps} target="_blank" rel="noreferrer">Traçar rota <Icon name="external" size={19}/></a>
+      <div class="visit-actions">
+        <a class="cta" href={maps} target="_blank" rel="noreferrer">Como chegar <Icon name="external" size={18}/></a>
+        <a class="cta outline" href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa <Icon name="external" size={18}/></a>
+      </div>
+      <div class="visit-actions">
+        <a class="text-link" href={channels.pickup} target="_blank" rel="noreferrer"><Icon name="whatsapp"/>WhatsApp</a>
+        <a class="text-link" href={instagram} target="_blank" rel="noreferrer"><Icon name="instagram"/>@pizzamesa</a>
+      </div>
       <div class="visit-info">
-        <h3>Horários e reservas</h3>
-        <p>Consulte as datas e os horários disponíveis no Tagme.</p>
-        <a class="cta outline" style="margin:12px 0 16px" href={channels.reservations} target="_blank" rel="noreferrer">Reservar mesa <Icon name="external" size={18}/></a><br/>
-        <a class="text-link" target="_blank" rel="noreferrer" href={instagram}><Icon name="instagram" size={18}/> @pizzamesa</a>
+        <h3>Como foi sua visita?</h3>
+        <a class="text-link rating" href={review} target="_blank" rel="noreferrer">{reviewLabel} <Icon name="external" size={16}/></a>
       </div>
     </div>
   </section>
+  <aside class="invite" role="dialog" aria-labelledby="invite-title" hidden>
+    <button class="round close" aria-label="Fechar convite"><Icon name="close"/></button>
+    <Stamp suffix="invite"/>
+    <h3 id="invite-title">Já sentou <em>à nossa mesa?</em></h3>
+    <p>{channels.review ? 'Conte no Google como foi sua experiência na Mesa Pizza & Bar.' : 'Da primeira fatia ao atendimento, conte pra nossa equipe como foi sua visita.'}</p>
+    <a class="cta rating" href={review} target="_blank" rel="noreferrer">{reviewLabel} <Icon name="external" size={16}/></a>
+    <button class="text-link later">Agora não</button>
+  </aside>
   <dialog class="lightbox" aria-label="Galeria da Mesa">
     <button class="round close" data-close autofocus aria-label="Fechar galeria"><Icon name="close"/></button>
     <div class="viewer"></div>

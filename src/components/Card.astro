@@ -5,8 +5,9 @@ const {item} = Astro.props;
 ---
 <a class:list={['card', {drink:item.category==='Bebidas'}]} href={productURL(item.slug)} data-slug={item.slug}>
   <div class="card-media">
-    {item.photo ? <img loading="lazy" src={photoURL(item.photo === 'carbonara' ? 'carbonara-600' : item.photo)} alt=""/> :
+    {item.photo ? <img loading="lazy" src={photoURL(item.photo === 'carbonara' ? 'carbonara-600' : item.photo)} alt={item.photoAlt || ""}/> :
       <Icon name="glass" size={35}/>}
+    {item.photoNote && <span class="photo-note">{item.photoNote}</span>}
   </div>
   <div class="card-content">
     <h3>{item.name}</h3>

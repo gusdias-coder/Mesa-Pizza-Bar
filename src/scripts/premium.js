@@ -16,11 +16,11 @@ function updateBar() {
   bar.classList.toggle('show', n > 0);
   document.body.classList.toggle('has-bar', n > 0);
   bar.firstChild.textContent = `Ver sacola · ${n} ${n === 1 ? 'item' : 'itens'}`;
-  bar.lastChild.textContent = bag.querySelector('.subtotal span:last-child').textContent;
+  bar.lastChild.textContent = $('.bag-sum').textContent;
   const bump = n !== last; last = n;
   if (bump && n && !reduced.matches) bar.animate({scale:[1, 1.04, 1]}, 260);
 }
-new MutationObserver(updateBar).observe(bag.querySelector('.subtotal'), {childList:true, subtree:true, characterData:true});
+new MutationObserver(updateBar).observe($('.bag-sum'), {childList:true, subtree:true, characterData:true});
 updateBar();
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([e]) => bar.classList.toggle('away', e.isIntersecting)).observe($('.site-footer'));
@@ -51,7 +51,7 @@ if ($('.lightbox')) dragClose($('.viewer'), $('.lightbox'), () => true);
 const lite = navigator.connection?.saveData || (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
 root.classList.toggle('lite', lite);
 bag.querySelector('[data-whatsapp]').addEventListener('click', () => {
-  bag.querySelectorAll('.steps li').forEach((li, i) => { li.classList.add('done'); li.toggleAttribute('aria-current', i === 3); });
+  bag.querySelectorAll('.steps li').forEach((li, i) => { li.classList.add('done'); if (i === 3) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current'); });
 });
 const details = $('#details');
 dragClose(details.querySelector('.product-photo'), details, () => innerWidth <= 600);
@@ -99,7 +99,7 @@ if ('IntersectionObserver' in window) {
 }
 
 // Efeitos ligados a rolagem e ponteiro: montados e desmontados conforme a preferência.
-const hero = $('.hero-frame'), stamp = $('.stamp'), story = $('.process');
+const hero = $('.hero-frame'), stamp = $('.hero .stamp'), story = $('.process');
 let running, observer, frame;
 function stop() {
   running?.abort(); observer?.disconnect(); cancelAnimationFrame(frame);
@@ -115,7 +115,7 @@ function start() {
   if (reduced.matches) return;
   running = new AbortController();
   const options = {signal:running.signal, passive:true};
-  const wide = matchMedia('(min-width:841px) and (min-height:620px)');
+  const wide = matchMedia('(min-width:841px) and (min-height:560px)');
   const paint = () => {
     frame = null;
     const y = scrollY;
@@ -124,7 +124,7 @@ function start() {
       $('.checks').style.backgroundPositionX = y * .25 + 'px';
       if (innerWidth <= 740) hero.style.setProperty('--py', Math.min(y * .02, 6) + 'px');
     }
-    if (!story || lite) return;
+    if (!story) return;
     story.classList.toggle('scrolly', wide.matches);
     const r = story.getBoundingClientRect();
     const i = Math.max(0, Math.min(2, Math.floor(-r.top / (r.height - innerHeight) * 3)));
@@ -152,3 +152,39 @@ reduced.addEventListener('change', () => {
   start();
 });
 start();
+
+const visit = $('#visita');
+const invite = $('.invite');
+if (visit && invite && 'IntersectionObserver' in window) {
+  const key = 'mesa:review-asked';
+  let seen = false;
+  let timer;
+  let previous;
+  try { seen = Boolean(sessionStorage.getItem(key)); } catch {}
+  function hide() {
+    const restore = invite.contains(document.activeElement);
+    invite.hidden = true;
+    if (restore && !document.querySelector('dialog[open]')) previous?.focus({preventScroll:true});
+  }
+  function remember() {
+    seen = true;
+    try { sessionStorage.setItem(key,'1'); } catch {}
+  }
+  new IntersectionObserver(([entry])=>{
+    clearTimeout(timer);
+    if (!entry.isIntersecting) return hide();
+    timer = setTimeout(()=>{
+      if (seen || document.hidden || document.querySelector('dialog[open],nav.open') ||
+          document.activeElement.matches('input,textarea,select')) return;
+      remember();
+      previous = document.activeElement === document.body ? visit.querySelector('a') : document.activeElement;
+      invite.hidden = false;
+    },3500);
+  },{rootMargin:'-10% 0px -15%'}).observe(visit.querySelector('.visit-info'));
+  invite.querySelectorAll('button').forEach(button=>button.onclick=hide);
+  document.querySelectorAll('.rating').forEach(link=>link.addEventListener('click',()=>{remember();hide();}));
+  document.addEventListener('keydown',event=>{ if(event.key==='Escape' && !invite.hidden) hide(); });
+  for (const dialog of document.querySelectorAll('dialog')) {
+    new MutationObserver(()=>{if(dialog.open) hide();}).observe(dialog,{attributes:true,attributeFilter:['open']});
+  }
+}

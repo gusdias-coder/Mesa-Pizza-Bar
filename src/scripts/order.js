@@ -1,4 +1,4 @@
-import {bySlug, photoURL, price, channels, productURL} from '../data/catalog.js';
+import {variants, bySlug, photoURL, price, channels, productURL} from '../data/catalog.js';
 import {showDialog, closeDialog} from './site.js';
 
 const bag = document.querySelector('#bag');
@@ -45,7 +45,7 @@ function animateAddition(panel) {
   thumbnail?.remove();
   if (reduceMotion.matches) return;
   const bar = document.querySelector('.order-bar');
-  const button = innerWidth <= 830 && bar ? bar : document.querySelector('.bag-trigger');
+  const button = innerWidth <= 830 && bar && !bar.classList.contains('away') ? bar : document.querySelector('.bag-trigger');
   const image = panel.querySelector('.product-photo img');
   const start = image?.getBoundingClientRect();
   if (!image?.naturalWidth || start.bottom < 0 || start.top > innerHeight) return;
@@ -99,7 +99,11 @@ function readCart() {
       const rows = JSON.parse(saved);
       if (!Array.isArray(rows)) throw new Error('Formato de sacola inválido');
       for (const row of rows) {
-        const product = bySlug.get(row?.slug);
+        const product = variants.get(row?.slug);
+        if (!product && bySlug.has(row?.slug)) {
+          warn('Escolha novamente o tamanho de '+bySlug.get(row.slug).name+' no cardápio.');
+          continue;
+        }
         if (product?.cents == null || !Number.isSafeInteger(row.quantity)
           || row.quantity < 1 || row.quantity > quantityLimit || next.has(row.slug)) {
           changed = true;
@@ -118,7 +122,7 @@ function readCart() {
 function writeCart() {
   if (!storageAvailable) return;
   const rows = Array.from(cart, ([slug, quantity]) => ({
-    slug, quantity, lastPrice: bySlug.get(slug).cents
+    slug, quantity, lastPrice: variants.get(slug).cents
   }));
   try {
     localStorage.setItem(storageKey, JSON.stringify(rows));
@@ -167,7 +171,7 @@ function buildRow(product, quantity) {
 }
 function total() {
   let subtotal = 0;
-  for (const [slug, quantity] of cart) subtotal += bySlug.get(slug).cents * quantity;
+  for (const [slug, quantity] of cart) subtotal += variants.get(slug).cents * quantity;
   return subtotal;
 }
 
@@ -178,9 +182,10 @@ function renderBag() {
     counter.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:160});
   }
   counter.textContent = count;
+  document.querySelector('.bag-sum').textContent = count ? price(total()) : '';
   bag.querySelector('.bag-empty').hidden = !!count;
   bag.querySelector('.drawer-bottom').hidden = !count;
-  const rows = Array.from(cart, ([slug, quantity])=>buildRow(bySlug.get(slug),quantity));
+  const rows = Array.from(cart, ([slug, quantity])=>buildRow(variants.get(slug),quantity));
   items.replaceChildren(...rows);
   const subtotal = bag.querySelector('.subtotal span:last-child');
   const nextPrice = price(total());
@@ -222,7 +227,7 @@ function field(name) {
 function makeMessage() {
   const delivery = service === 'delivery';
   const lines = Array.from(cart, ([slug,n]) => {
-    const item = bySlug.get(slug);
+    const item = variants.get(slug);
     return n+' × '+item.name+' — '+price(n*item.cents);
   });
   return [
@@ -248,7 +253,8 @@ function showReview(stage) {
   steps.hidden = !cart.size;
   [...steps.children].forEach((li,i) => {
     li.classList.toggle('done', i <= step);
-    li.toggleAttribute('aria-current', i === step);
+    if (i === step) li.setAttribute('aria-current','step');
+    else li.removeAttribute('aria-current');
   });
   bag.querySelector('[value="'+service+'"]').checked = true;
   bag.querySelector('#bag-title').textContent = ['Sua sacola','Seus dados','Resumo do pedido'][step];
@@ -354,8 +360,40 @@ document.querySelectorAll('[data-service]').forEach(button => button.addEventLis
   showDialog(info);
 }));
 
+function configure(panel, product) {
+  panel.dataset.product = product.slug;
+  const options = panel.querySelector('.options');
+  options.hidden = !product.sizes;
+  if (!product.sizes) return;
+  const selector = options.querySelector('[data-size]');
+  const people = options.querySelector('[data-people]');
+  people.value = '';
+  selector.disabled = product.sizes.length === 1;
+  selector.replaceChildren(...product.sizes.map(size => new Option(
+    [size.label, size.cm && size.cm+' cm', size.slices && size.slices+' fatias',
+      size.serves && 'até '+size.serves+' pessoas',price(size.cents)].filter(Boolean).join(' · '),size.key)));
+  selector.value = (product.sizes.find(size=>size.cents!=null) || product.sizes[0]).key;
+  const guide = options.querySelector('[data-guide]');
+  const ask = options.querySelector('[data-ask]');
+  function refresh(suggest) {
+    const n = Number(people.value);
+    const choices = product.sizes.filter(size=>size.serves>0 && size.cents!=null);
+    const best = choices.sort((a,b)=>Math.ceil(n/a.serves)*a.cents - Math.ceil(n/b.serves)*b.cents)[0];
+    if (suggest && n && best) selector.value = best.key;
+    const selected = product.sizes.find(size=>size.key===selector.value);
+    panel.dataset.product = selected.key;
+    guide.textContent = n && selected.serves
+      ? 'Sugestão aproximada para o grupo: '+Math.ceil(n/selected.serves)+' un. Ajuste a quantidade abaixo.'
+      : 'Consulte a casa sobre medidas e rendimento.';
+    ask.href = channels.pickup+'?text='+encodeURIComponent('Olá, Mesa! Quais são os tamanhos, valores e rendimento da pizza '+product.name+'?'+(n?' Somos '+n+' pessoa(s).':''));
+    updateProduct(panel,Number(panel.querySelector('output').textContent));
+  }
+  people.onchange = () => refresh(true);
+  selector.onchange = () => refresh(false);
+  refresh(false);
+}
 function updateProduct(panel, quantity) {
-  const product = bySlug.get(panel.dataset.product);
+  const product = variants.get(panel.dataset.product);
   if (Number(panel.querySelector('output').textContent) !== quantity) highlight(panel.querySelector('.stepper'));
   panel.querySelector('output').textContent = quantity;
   panel.querySelector('[data-minus]').disabled = quantity <= 1;
@@ -372,12 +410,15 @@ document.querySelectorAll('a[data-slug]').forEach(link => {
     const container = panel.querySelector('.product-photo');
     container.querySelector('img')?.remove();
     container.querySelector('.empty-photo').hidden = !!product.photo;
-    panel.dataset.product = product.slug;
+    const note = container.querySelector('.photo-note');
+    note.hidden = !product.photoNote;
+    note.textContent = product.photoNote || '';
+    configure(panel,product);
     panel.classList.toggle('drink',product.category === 'Bebidas');
     if (product.photo) {
       const photo = new Image();
       photo.src = photoURL(product.photo);
-      photo.alt = product.name;
+      photo.alt = product.photoAlt || product.name;
       container.append(photo);
     }
     panel.querySelector('h2').textContent = product.name;
@@ -413,7 +454,10 @@ document.querySelectorAll('a[data-slug]').forEach(link => {
   });
 });
 document.querySelectorAll('.product').forEach(panel => {
-  if (panel.dataset.product) updateProduct(panel,1);
+  if (panel.dataset.product) {
+    configure(panel,bySlug.get(panel.dataset.product));
+    updateProduct(panel,1);
+  }
   panel.addEventListener('click', async event => {
     const control = event.target.closest('button');
     if (!control) return;
@@ -421,7 +465,7 @@ document.querySelectorAll('.product').forEach(panel => {
     if (control.hasAttribute('data-minus')) return updateProduct(panel,quantity-1);
     if (control.hasAttribute('data-plus')) return updateProduct(panel,quantity+1);
     const slug = panel.dataset.product;
-    if (!control.hasAttribute('data-add') || bySlug.get(slug).cents == null) return;
+    if (!control.hasAttribute('data-add') || variants.get(slug).cents == null) return;
     control.disabled = true;
     const added = await changeQuantity(slug,quantity);
     control.disabled = false;

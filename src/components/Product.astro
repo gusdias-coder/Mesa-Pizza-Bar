@@ -5,13 +5,23 @@ const {item} = Astro.props;
 ---
 <div class:list={['product', {drink:item?.category==='Bebidas'}]} data-product={item?.slug || ''}>
   <div class="product-photo">
-    {item?.photo && <img src={photoURL(item.photo)} alt={item.name} fetchpriority="high"/>}
+    {item?.photo && <img src={photoURL(item.photo)} alt={item.photoAlt || item.name} fetchpriority="high"/>}
+    <span class="photo-note" hidden={!item?.photoNote}>{item?.photoNote}</span>
     <span class="empty-photo" hidden={!!item?.photo}><Icon name="glass" size={56}/></span>
   </div>
   <div class="product-info">
     <span class="eyebrow" data-category>{item?.category}</span>
     {item ? <h1>{item.name}</h1> : <h2 id="item-title"></h2>}
     <p data-description>{item?.description}</p>
+    <div class="options js-only" hidden>
+      <label>Tamanho<select data-size></select></label>
+      <label>Para quantas pessoas?<select data-people>
+        <option value="">Selecionar</option>
+        {Array.from({length:20},(_,i)=><option value={i+1}>{i+1}</option>)}
+      </select></label>
+      <small data-guide></small>
+      <a data-ask target="_blank" rel="noreferrer">Consultar a Mesa pelo WhatsApp</a>
+    </div>
     <strong data-price>{price(item?.cents)}</strong>
     <div class="purchase js-only">
       <div class="stepper">

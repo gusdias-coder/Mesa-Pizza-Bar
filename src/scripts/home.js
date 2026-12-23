@@ -37,7 +37,58 @@ function newImage([name, alt], compact) {
 }
 let heroIndex = 0;
 let pendingImage;
-bindControls(frame, frame, async direction => {
+const rotation = frame.querySelector('.rotation');
+let paused = false;
+let visible = false;
+let interacting = false;
+let pointerMoving = false;
+let idleTimer;
+let timer;
+function schedule() {
+  clearTimeout(timer);
+  timer = null;
+  rotation.hidden = prefersReduced.matches;
+  rotation.classList.toggle('paused',paused);
+  rotation.setAttribute('aria-label', paused ? 'Reproduzir carrossel' : 'Pausar carrossel');
+  if (paused || !visible || interacting || pointerMoving || document.hidden ||
+      prefersReduced.matches || frame.querySelector(':focus-visible') || document.querySelector('dialog[open]')) return;
+  timer = setTimeout(()=>moveSlide(1,true),6000);
+}
+rotation.onclick = () => { paused = !paused; schedule(); };
+// Suspend while the mouse moves, then resume even if it rests on the image.
+function resumePointer() {
+  clearTimeout(idleTimer);
+  pointerMoving = false;
+  interacting = false;
+  schedule();
+}
+frame.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || event.buttons) return;
+  if (!pointerMoving) {
+    pointerMoving = true;
+    schedule();
+  }
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(resumePointer, 650);
+});
+frame.addEventListener('pointerleave', resumePointer);
+frame.addEventListener('pointerdown',()=>{ interacting=true; schedule(); });
+for (const event of ['pointerup','pointercancel']) frame.addEventListener(event,()=>{ interacting=false; schedule(); });
+frame.addEventListener('focusin',schedule);
+frame.addEventListener('focusout',()=>queueMicrotask(schedule));
+document.addEventListener('visibilitychange',schedule);
+prefersReduced.addEventListener('change',schedule);
+for (const dialog of document.querySelectorAll('dialog')) {
+  new MutationObserver(schedule).observe(dialog,{attributes:true,attributeFilter:['open']});
+}
+if ('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{
+  visible = entry.isIntersecting;
+  schedule();
+}).observe(frame);
+schedule();
+bindControls(frame,frame,moveSlide);
+async function moveSlide(direction, automatic=false) {
+  schedule();
   heroIndex = (heroIndex + direction + slides.length) % slides.length;
   const image = newImage(slides[heroIndex], frame.clientWidth * devicePixelRatio <= 600);
   pendingImage = image;
@@ -49,6 +100,10 @@ bindControls(frame, frame, async direction => {
     return;
   }
   if (pendingImage !== image) return;
+  if (automatic && !timer) {
+    heroIndex = Number(progress.querySelector('span').textContent) - 1;
+    return;
+  }
   frame.querySelector('.slide-error').hidden = true;
   image.classList.add('replaced');
   frame.querySelector('img[aria-hidden]')?.remove();
@@ -61,10 +116,10 @@ bindControls(frame, frame, async direction => {
     const fade = old.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${direction*-5}%)`}], {duration:450,easing:'ease-out',fill:'forwards'});
     fade.oncancel = fade.onfinish = () => old.remove();
   }
-  newImage(slides[(heroIndex + direction + slides.length) % slides.length], frame.clientWidth * devicePixelRatio <= 600);
+  if (!prefersReduced.matches && !navigator.connection?.saveData) newImage(slides[(heroIndex + 1) % slides.length], frame.clientWidth * devicePixelRatio <= 600);
   progress.querySelector('span').textContent = String(heroIndex+1).padStart(2,'0');
   progress.style.setProperty('--progress', (heroIndex+1)/slides.length);
-});
+}
 
 const shelf = document.querySelector('.shelf');
 const highlights = document.querySelector('.highlights');
